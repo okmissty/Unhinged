@@ -1,0 +1,628 @@
+/* style
+   how everything looks. on phones the screens stack into one column */
+:root {
+  --ink: #160c1a;        /* page background */
+  --plum: #24122b;       /* panels */
+  --plum-2: #341c3d;     /* raised controls */
+  --line: #4d2c58;       /* hairlines */
+  --rose: #ff4f8b;       /* my main accent: hearts, the app, names */
+  --rose-deep: #b8285f;
+  --candle: #f2c14e;     /* my lines and warnings */
+  --cream: #f6e9e9;      /* text */
+  --mist: #b9a2bd;       /* secondary text */
+  --danger: #e0303a;     /* suspicion and death */
+  --safe: #6fd08c;       /* charm and hunted */
+  --display: "Grenze Gotisch", "UnifrakturCook", Georgia, serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+/* everything stays hidden until the ui art has loaded (see loadUiArt in art.js), then fades in */
+body.loading > * { visibility: hidden; opacity: 0; }
+body > * { transition: opacity .3s; }
+body { color: var(--cream); font-family: var(--body); font-size: 16px; line-height: 1.45; background: #1d0f22; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; }
+.view {
+  position: relative; z-index: 1; min-height: 100%;
+  padding-block: 60px 24px;   /* room for the sound button */
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font-weight: 700; font-size: 16px; padding: 12px 18px; border-radius: 12px;
+  background: var(--plum-2); border: 1px solid var(--line); color: var(--cream); cursor: pointer;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.btn:hover:not(:disabled) { background: #43264e; border-color: #6a3d78; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:focus-visible, .dialogue:focus-visible, .tab:focus-visible { outline: 2px solid var(--candle); outline-offset: 2px; }
+.btn.primary { background: var(--rose-deep); border-color: var(--rose); }
+.btn.primary:hover:not(:disabled) { background: #cf3170; }
+.btn.danger { background: var(--danger); border-color: #ff6b73; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; }
+.btn.danger:hover:not(:disabled) { background: #f0414b; }
+.btn.small { font-size: 13px; padding: 6px 10px; border-radius: 8px; }
+
+/* scrollbars
+   the handle i drag and the groove it slides in. art: scroll_thumb.png and scroll_track.png */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--rose-deep); background-clip: padding-box; border: 3px solid transparent; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--rose); }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {   /* firefox only lets me pick colors */
+  * { scrollbar-color: var(--rose-deep) transparent; scrollbar-width: thin; }
+}
+
+#mute {
+  position: fixed; z-index: 30;
+  top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
+  font-size: 13px; padding: 7px 12px; border-radius: 999px; background: rgba(36,18,43,.85);
+}
+
+/* title screen */
+#title { display: grid; place-items: center; text-align: center; }
+.title-wrap { display: grid; gap: 14px; justify-items: center; max-width: 640px; padding-block: 6vh; }
+.logo {
+  font-family: var(--display); font-weight: 800; color: var(--rose); line-height: .9;
+  font-size: clamp(72px, 16vw, 168px); letter-spacing: .01em; margin: 0;
+  transform: rotate(-2deg);
+}
+.subtitle { font-size: clamp(18px, 3vw, 24px); font-weight: 700; margin: 0; }
+.tagline { color: var(--mist); margin: 0; font-style: italic; }
+.title-btns { display: grid; gap: 10px; width: min(300px, 100%); margin-top: 18px; }
+.title-btns .btn { padding-block: 14px; }
+
+/* dating app
+   a big phone in the middle with my field notes on a sticky note beside it.
+   the phone has two tabs: discover and matches */
+#app { padding-block: 2vh; }
+.app-grid { display: flex; justify-content: center; align-items: center; gap: 56px; min-height: 96vh; }
+.eyebrow { font-family: var(--hand); font-size: 30px; line-height: 1; color: var(--rose); font-weight: 700; margin: 0; }
+#to-title { position: fixed; z-index: 30; top: 10px; left: 10px; font-size: 13px; padding: 7px 12px; }
+/* put phone down: the phone and sticky note slide away so i can see my room */
+#look { position: fixed; z-index: 30; bottom: 14px; right: 14px; font-size: 13px; padding: 7px 12px; }
+.app-grid { transition: opacity .4s, transform .4s; }
+/* my room: this layer is sized exactly like the background picture,
+   so each spot stays on its furniture at any window size */
+.room {
+  position: fixed; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100vw, 200vh); height: max(50vw, 100vh); pointer-events: none;
+  opacity: 0; visibility: hidden; transition: opacity .4s;
+}
+#app.exploring .room { opacity: 1; visibility: visible; }
+.spot {
+  position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; padding: 0; pointer-events: auto; cursor: pointer;
+  border-radius: 50%; border: 3px solid var(--rose); background: rgba(255,79,139,.25);
+  box-shadow: 0 0 18px rgba(255,79,139,.7); animation: spot-pulse 1.8s ease-in-out infinite;
+}
+.spot:hover, .spot:focus-visible { background: rgba(255,79,139,.5); outline: none; animation-play-state: paused; }
+@keyframes spot-pulse { 50% { transform: scale(1.18); box-shadow: 0 0 30px rgba(255,79,139,.9); } }
+.spot-label {   /* the name that shows when i hover a spot */
+  position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--hand); font-size: 24px; font-weight: 700; color: var(--cream); text-shadow: 0 2px 6px #000;
+  opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.spot:hover .spot-label, .spot:focus-visible .spot-label { opacity: 1; }
+/* the thought box at the bottom (uses dialogue_box.png) */
+.thought {
+  position: fixed; z-index: 31; left: 50%; bottom: 70px; transform: translateX(-50%); width: min(680px, calc(100vw - 32px));
+  background: var(--plum); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; cursor: pointer;
+  display: grid; gap: 6px; animation: fadein .25s ease-out;
+}
+.thought p { margin: 0; font-size: 19px; }
+.thought .hint { opacity: .85; }
+#app.exploring .app-grid { opacity: 0; transform: translateY(60px); pointer-events: none; visibility: hidden; transition: opacity .4s, transform .4s, visibility 0s .4s; }
+.phone {
+  background: #0d0710; border: 6px solid #3a2742; border-radius: 38px; padding: 18px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 0 1px #000;
+  width: min(600px, 57.6vh, 100%); height: 96vh; flex: none;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.phone-head { display: grid; gap: 4px; }
+.app-logo { font-family: var(--display); font-size: 34px; color: var(--rose); line-height: 1; }
+.nearby { font-size: 13px; color: var(--mist); }
+.app-page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+
+/* discover: a tall photo with the name on it, then the bio and interests */
+.card { flex: 1; min-height: 0; background: var(--plum); border-radius: 20px; padding: 8px 8px 12px; display: grid; gap: 10px; grid-template-rows: minmax(0, 1fr) auto auto; }
+.pic { position: relative; border-radius: 16px; overflow: hidden; background: #3b2346; min-height: 0; }
+.pic canvas { display: block; width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
+.photo-bars { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; gap: 4px; }
+.photo-bars .bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); }
+.photo-bars .bar.on { background: #fff; }
+.stamp {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-9deg);
+  font-family: var(--display); font-size: 40px; padding: 2px 14px; border: 3px solid currentColor; border-radius: 8px;
+  background: rgba(13,7,16,.55);
+}
+.stamp.won { color: var(--safe); }
+.stamp.died { color: var(--danger); }
+/* name and age sit on a dark fade at the bottom of the photo so i can read them */
+.pname {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 40px 14px 12px;
+  font-size: 32px; font-weight: 800; line-height: 1.1; color: #fff;
+  background: linear-gradient(to bottom, rgba(13,7,16,0), rgba(13,7,16,.85));
+}
+.pname span { font-weight: 400; color: rgba(255,255,255,.8); }
+.pname .active { display: block; margin-top: 4px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.75); }
+.pname .active::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #5ee07f; margin-right: 6px; }
+.bio { color: var(--mist); margin: 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 6px; }
+.chip { background: var(--plum-2); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+/* bottom row: back and next with the date button between them */
+.nav { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.btn.round { width: 52px; height: 52px; padding: 0; border-radius: 50%; font-size: 24px; flex: none; }
+#go-date { padding: 10px 22px; font-size: 16px; border-radius: 999px; }
+
+/* matches: my case file as a chat list */
+.matches-title { font-family: var(--hand); color: var(--rose); font-size: 32px; font-weight: 700; line-height: 1; margin: 6px 6px 4px; }
+.match-list { overflow: auto; display: grid; align-content: start; gap: 2px; }
+.match {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 8px; text-align: left;
+  background: none; border: 0; border-radius: 14px; cursor: pointer;
+}
+.match:hover { background: rgba(255,255,255,.06); }
+.match:focus-visible { outline: 2px solid var(--candle); }
+.avatar {
+  width: 64px; height: 64px; border-radius: 50%; flex: none; overflow: hidden; background: #3b2346;
+  border: 3px solid var(--rose); display: grid; place-items: center; font: 800 26px var(--display); color: var(--rose);
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.match.won .avatar { border-color: var(--safe); }
+.match.died .avatar { border-color: #555; filter: grayscale(1) brightness(.7); }
+.match-text { flex: 1; min-width: 0; display: grid; }
+.match-text b { font-size: 19px; }
+.match-text small { font-size: 14px; color: var(--mist); display: flex; align-items: center; gap: 5px; }
+.mark { font-style: normal; flex: none; }
+.mark:empty { display: none; }
+.match.won small { color: var(--safe); }
+.match.died small { color: var(--danger); }
+.match.new::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--rose); flex: none; }   /* unread dot */
+.all-done { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: var(--plum-2); border: 1px solid var(--rose-deep); }
+.all-done p { margin: 0; }
+
+/* the tab bar along the bottom of the phone */
+.app-bar { display: flex; justify-content: space-around; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.12); }
+.app-tab {
+  position: relative; display: grid; justify-items: center; gap: 2px; padding: 4px 16px;
+  background: none; border: 0; color: var(--mist); font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.app-tab .icon { font-size: 22px; line-height: 1; filter: grayscale(1) opacity(.6); }
+.app-tab.on { color: var(--rose); }
+.app-tab.on .icon { filter: none; }
+.app-tab:focus-visible { outline: 2px solid var(--candle); }
+.badge {
+  position: absolute; top: 0; right: 8px; min-width: 18px; height: 18px; border-radius: 999px;
+  background: var(--rose); color: #fff; font-size: 11px; font-style: normal; line-height: 18px; text-align: center;
+}
+
+/* my field notes on a taped sticky note beside the phone (art: sticky_note.png and tape.png) */
+.sticky {
+  position: relative; width: 360px; flex: none; padding: 34px 30px 28px; transform: rotate(-2deg);
+  background: #f7c9d6; color: #3a1525; font-family: var(--hand); box-shadow: 0 22px 44px rgba(0,0,0,.55);
+}
+.sticky::after {   /* the tape */
+  content: ""; position: absolute; top: -14px; left: 50%; width: 110px; height: 30px;
+  transform: translateX(-50%) rotate(2deg); background: rgba(255,240,245,.5);
+}
+.sticky .eyebrow { color: #a0173e; font-size: clamp(28px, 3.4vh, 36px); margin-bottom: 10px; }
+/* the text shrinks a bit on short windows so the note always fits */
+.field-notes { margin: 0; padding-left: 18px; display: grid; gap: clamp(4px, 1vh, 10px); font-size: clamp(16px, 2.1vh, 22px); line-height: 1.25; }
+
+/* the date
+   the scene fills the screen. on top of it: the bar up top, the dialogue and my choices along the bottom,
+   and my hunter phone on the right. narrow screens stack it all instead (see @media) */
+#date { padding: 0; --phone: 400px; }
+.date-wrap { display: block; }
+.date-top {
+  position: fixed; z-index: 5; top: 12px; left: 24px; right: 170px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; justify-content: space-between;
+  background: var(--plum); border: 1px solid var(--line); border-radius: 16px; padding: 10px 16px;
+}
+.date-title { font-family: var(--display); font-size: 28px; line-height: 1; margin: 0; }
+.date-title span { color: var(--rose); }
+.course { display: flex; align-items: center; gap: 10px; color: var(--mist); font-size: 14px; }
+.dots { display: flex; gap: 6px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--plum-2); border: 1px solid var(--line); }
+.dot.done { background: var(--rose-deep); border-color: var(--rose); }
+.dot.now { background: var(--cream); border-color: var(--cream); }
+.sus { display: flex; align-items: center; gap: 10px; min-width: min(320px, 100%); flex: 0 1 320px; }
+.sus-label { font-family: var(--hand); font-size: 24px; font-weight: 700; color: var(--mist); }
+.meter { flex: 1; height: 14px; border-radius: 999px; background: var(--plum-2); overflow: hidden; border: 1px solid var(--line); }
+.meter i { display: block; height: 100%; width: 100%; background: var(--safe); clip-path: inset(0 90% 0 0); transition: clip-path .5s ease, background .5s; }
+.meter i.mid { background: var(--candle); }
+.meter i.high { background: var(--danger); }
+.sus-num { font-variant-numeric: tabular-nums; font-weight: 800; width: 3.2em; text-align: right; }
+.date-grid { display: block; }
+/* the scene fills the screen (the date's size is DATE_SCALE in art.js) */
+.scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; --tension: 0; }
+.scene canvas { display: block; width: 100vw; height: 100vh; object-fit: cover; background: #12091a; }
+/* bottom strip: dialogue on the left, my choices on the right */
+.stage-col {
+  position: fixed; z-index: 5; left: 24px; right: calc(var(--phone) + 40px); bottom: 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: 12px; align-items: stretch;
+}
+.scene::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(120,0,15,0) 38%, rgba(120,0,15,.9) 100%);
+  opacity: var(--tension); transition: opacity .6s;
+}
+.dialogue {
+  background: var(--plum); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px;
+  cursor: pointer; display: grid; gap: 4px; align-content: start; user-select: none;
+}
+.speaker { font-weight: 800; color: var(--rose); font-size: 15px; letter-spacing: .04em; }
+.speaker.you { color: var(--candle); }
+.line { font-size: 19px; margin: 0; }
+.hint { justify-self: end; font-size: 12px; color: var(--mist); opacity: 0; transition: opacity .2s; }
+.hint.on { opacity: .85; }
+.choices { display: grid; gap: 6px; align-content: end; }
+.choice { justify-content: space-between; text-align: left; padding: 6px 12px; }
+.choice .ck { color: var(--mist); font-size: 13px; font-weight: 800; margin-right: 10px; font-variant-numeric: tabular-nums; }
+.choice .txt { flex: 1; min-width: 0; }
+.tag {
+  font-size: 11px; line-height: 1; letter-spacing: .12em; text-transform: uppercase; font-weight: 800;
+  padding: 5px 8px; border-radius: 999px; border: 1px solid currentColor; flex: none;
+}
+.tag.subtle { color: var(--mist); }
+.tag.bold { color: var(--candle); }
+.tag.risky { color: var(--danger); }
+.tag.charm { color: var(--safe); }
+/* my hunter phone on the right (uses phone_frame.png with a solid screen) */
+.hunter-phone {
+  position: fixed; z-index: 5; right: 24px; top: 110px; bottom: 16px; width: var(--phone);
+  background: var(--plum); border: 1px solid var(--line); border-radius: 22px; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--ink); padding: 4px; border-radius: 12px; }
+.tab { background: transparent; border: 0; border-radius: 9px; padding: 9px 8px; font-weight: 800; color: var(--mist); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--plum-2); color: var(--cream); }
+.tab .count { color: var(--rose); }
+.tab-body { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-family: var(--hand); font-size: 23px; line-height: 1.15; }
+.notes li { border-bottom: 1px dashed var(--line); padding-bottom: 6px; animation: fadein .4s ease-out; }
+.notes li b { color: var(--rose); font-weight: 700; }
+.notes .empty { color: var(--mist); border: 0; }
+.guide { display: grid; gap: 14px; }
+.mon { display: grid; gap: 6px; padding: 4px 2px; }
+.mon-head { display: flex; align-items: center; gap: 10px; }
+.mon-name { font-family: var(--display); font-size: 24px; line-height: 1; }
+.mon-counter { font-size: 13px; color: var(--mist); flex: 1; }
+.mon ul { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 2px; }
+#move { padding-block: 16px; font-size: 17px; }
+/* menus and the screen flash */
+.modal { position: fixed; inset: 0; z-index: 40; background: rgba(8,3,10,.8); display: grid; place-items: center; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 20px max(16px, env(safe-area-inset-left, 0px)); }
+.modal-panel { background: var(--plum); border: 2px solid var(--rose-deep); border-radius: 20px; padding: 24px; width: min(580px, 100%); display: grid; gap: 14px; max-height: 90vh; overflow-y: auto; }
+.modal h2 { font-family: var(--display); font-size: 38px; margin: 0; color: var(--rose); line-height: 1; text-wrap: balance; }
+.modal p { margin: 0; color: var(--mist); }
+.howto { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.accuse-list { display: grid; gap: 8px; }
+.accuse-list .btn { justify-content: space-between; }
+.accuse-list .btn .mn { font-family: var(--display); font-size: 24px; font-weight: 600; }
+.accuse-list .btn .mc { color: var(--mist); font-size: 14px; font-weight: 600; }
+.accuse-step { display: grid; gap: 14px; }
+.evidence-list .btn { justify-content: flex-start; text-align: left; }
+.evidence-list .empty { color: var(--mist); font-style: italic; }
+.evidence-btns { display: flex; gap: 8px; }
+.evidence-btns .btn { flex: 1; }
+#flash { position: fixed; inset: 0; z-index: 35; pointer-events: none; opacity: 0; }
+#flash.death { background: #b3001a; animation: flash 1.1s ease-out; }
+#flash.win { background: #fff3c9; animation: flash .8s ease-out; }
+@keyframes flash { 0% { opacity: 0; } 15% { opacity: .8; } 100% { opacity: 0; } }
+
+/* results */
+.result-grid { max-width: 1000px; margin: 0 auto; display: grid; gap: 32px; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: center; min-height: calc(100vh - 84px); }   /* 84px is the screen's padding, so it never scrolls */
+.result-pic { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--plum); }
+.result-pic canvas { display: block; width: 100%; aspect-ratio: 380 / 440; max-width: 100%; }
+.result-text { display: grid; gap: 14px; min-width: 0; }
+.verdict { font-family: var(--display); font-size: clamp(48px, 8vw, 84px); line-height: .95; margin: 0; text-wrap: balance; }
+.verdict.won { color: var(--safe); }
+.verdict.died { color: var(--danger); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--plum); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat span { font-family: var(--hand); font-size: 22px; color: var(--mist); font-weight: 700; }
+.result-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* on normal screens the app and date fit the window exactly, so i turn off scrolling */
+@media (min-width: 981px) {
+  body:has(#app:not([hidden])), body:has(#date:not([hidden])) { overflow: hidden; }
+}
+@media (max-width: 980px) {
+  .app-grid { flex-direction: column; gap: 40px; }
+  .phone { width: min(520px, 100%); height: 92vh; }
+  .sticky { width: min(360px, 100%); }
+  /* the date on a narrow screen: everything stacks in one column */
+  #date { padding: 50px 12px 24px; display: flex; flex-direction: column; }
+  #date .date-wrap { display: contents; }   /* this lets the top bar go above the scene */
+  .date-top { order: 1; }
+  .scene { order: 2; }
+  .date-grid { order: 3; }
+  .scene, .date-top, .stage-col, .hunter-phone { position: relative; inset: auto; z-index: 1; }
+  .scene { border-radius: 14px; margin-bottom: 12px; }
+  .scene canvas { width: 100%; height: auto; aspect-ratio: 2 / 1; }
+  .date-top { margin-bottom: 12px; }
+  .stage-col { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+  .hunter-phone { width: auto; height: 70vh; }
+  .result-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .result-pic { max-width: 320px; }
+}
+@media (max-width: 520px) {
+  .line { font-size: 17px; }
+  .stats { grid-template-columns: minmax(0, 1fr); }
+  .date-title { font-size: 24px; }
+  .phone { border-width: 4px; border-radius: 28px; padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notes li { animation: none; }
+  .app-grid, #app.exploring .app-grid, .room { transition: none; }
+  .spot, .thought { animation: none; }
+  #flash.death, #flash.win { animation-duration: .01s; }
+}
+
+/* ui art
+   when a file is in assets/ui, art.js adds a class to the page (like ui-button) and these rules swap in the art.
+   frames and buttons are 9-slice: the corners stay put and the edges and middle stretch.
+   art is drawn at 2x, so a 48 slice in the image is a 24px border on screen */
+
+/* title logo: logo.png (1200 x 400) */
+body.ui-logo .logo {
+  width: min(600px, 90vw); aspect-ratio: 3 / 1;
+  background: url(../assets/ui/logo.png) center / contain no-repeat;
+  color: transparent; text-shadow: none; font-size: 0;   /* hides the text but keeps it for screen readers */
+}
+
+/* app logo: app_logo.png (480 x 120) */
+body.ui-app_logo .app-logo {
+  width: 160px; height: 40px;
+  background: url(../assets/ui/app_logo.png) left center / contain no-repeat;
+  color: transparent; font-size: 0;
+}
+
+/* phone frame around the dating app: phone_frame.png (440 x 760, slice 48) */
+body.ui-phone_frame .phone {
+  border: 24px solid transparent; border-radius: 0; box-shadow: none;
+  border-image: url(../assets/ui/phone_frame.png) 48 fill / 24px stretch;
+  background: none; padding: 8px;
+}
+/* my hunter phone on dates reuses phone_frame.png, just the frame, with a solid screen */
+body.ui-phone_frame .hunter-phone {
+  border: 24px solid transparent; border-radius: 0;
+  border-image: url(../assets/ui/phone_frame.png) 48 / 24px stretch;
+  background: #2a2023; background-clip: padding-box; padding: 30px 8px 8px;
+}
+
+/* panels for the top bar and menus: panel.png (192 x 192, slice 48) */
+body.ui-panel .date-top,
+body.ui-panel .modal-panel {
+  border: 24px solid transparent; border-radius: 0;
+  border-image: url(../assets/ui/panel.png) 48 fill / 24px stretch;
+  background: none; padding: 4px;
+}
+
+/* dialogue box: dialogue_box.png (192 x 192, slice 48) */
+body.ui-dialogue_box .dialogue,
+body.ui-dialogue_box .thought {
+  border: 24px solid transparent; border-radius: 0;
+  border-image: url(../assets/ui/dialogue_box.png) 48 fill / 24px stretch;
+  background: none; padding: 0 6px;
+}
+
+/* buttons: button.png, button_primary.png, button_danger.png (128 x 96, slice 32) */
+body.ui-button .btn:not(.small) {
+  border: 16px solid transparent; border-radius: 0;
+  border-image: url(../assets/ui/button.png) 32 fill / 16px stretch;
+  background: none; padding: 2px 6px;
+}
+body.ui-button_primary .btn.primary { border-image-source: url(../assets/ui/button_primary.png); background: none; }
+body.ui-button_danger .btn.danger { border-image-source: url(../assets/ui/button_danger.png); background: none; }
+body.ui-button .btn:hover:not(:disabled) { background: none; filter: brightness(1.15); }   /* a bit brighter on hover */
+body.ui-button .choice { border-width: 12px; border-image-width: 12px; padding: 0 6px; }   /* slimmer choice buttons */
+body.ui-button #go-date { height: 52px; border-width: 10px; border-image-width: 10px; padding: 0 14px; }   /* the small date button on the app */
+
+/* paper behind my notes: notes_paper.png (512 x 512, tiles) */
+body.ui-notes_paper #body-notes {
+  background: url(../assets/ui/notes_paper.png) top left / 256px 256px repeat;
+  border-radius: 10px; padding: 10px;
+}
+
+/* scene frame: scene_frame.png (192 x 192, slice 48), drawn on top so keep the middle see-through.
+   i use it on the result screen, and around the date scene on narrow screens */
+@media (max-width: 980px) {
+  body.ui-scene_frame .scene { border-radius: 0; }
+  body.ui-scene_frame .scene::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    border: 48px solid transparent;
+    border-image: url(../assets/ui/scene_frame.png) 48 / 48px stretch;
+  }
+}
+
+/* the result picture's frame reuses scene_frame.png.
+   result_frame.png (192 x 192, slice 48) swaps in a different one */
+body.ui-scene_frame .result-pic,
+body.ui-result_frame .result-pic { position: relative; border: 0; border-radius: 0; }
+body.ui-scene_frame .result-pic::before,
+body.ui-result_frame .result-pic::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border: 96px solid transparent;
+  border-image: url(../assets/ui/scene_frame.png) 48 / 96px stretch;
+}
+body.ui-result_frame .result-pic::before { border-image-source: url(../assets/ui/result_frame.png); }
+
+/* the 3 stat boxes on the result screen use panel.png with a thinner border */
+body.ui-panel .stat {
+  border: 16px solid transparent; border-radius: 0; padding: 0 4px;
+  border-image: url(../assets/ui/panel.png) 48 fill / 16px stretch;
+  background: none;
+}
+
+/* scrollbar art (firefox keeps the plain pink one)
+   scroll_thumb.png is the handle and scroll_track.png the groove (24 x 96 each, slice 12 top and bottom) */
+body.ui-scroll_thumb ::-webkit-scrollbar-thumb {
+  background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 6px 0;
+  border-image: url(../assets/ui/scroll_thumb.png) 12 0 fill / 6px 0 stretch;
+}
+body.ui-scroll_thumb ::-webkit-scrollbar-thumb:hover { filter: brightness(1.15); }
+body.ui-scroll_track ::-webkit-scrollbar-track {
+  border-style: solid; border-color: transparent; border-width: 6px 0;
+  border-image: url(../assets/ui/scroll_track.png) 12 0 fill / 6px 0 stretch;
+}
+
+/* suspicion bar: suspicion_bar.png (640 x 56) is the outline on top, keep the inside see-through.
+   suspicion_fill.png (640 x 56) is the filling, shown from the left as suspicion goes up */
+body.ui-suspicion_bar .meter,
+body.ui-suspicion_fill .meter { position: relative; height: 28px; border: 0; border-radius: 0; background: none; }
+body.ui-suspicion_bar .meter::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: url(../assets/ui/suspicion_bar.png) center / 100% 100% no-repeat;
+}
+body.ui-suspicion_fill .meter i { background: url(../assets/ui/suspicion_fill.png) center / 100% 100% no-repeat; }
+
+/* course hearts: course_dot.png (coming up), course_dot_done.png (done), course_dot_now.png (now).
+   48 x 48 each, shown at 24 x 24 */
+body.ui-course_dot .dot { width: 24px; height: 24px; border: 0; border-radius: 0; background: url(../assets/ui/course_dot.png) center / contain no-repeat; }
+body.ui-course_dot_done .dot.done { width: 24px; height: 24px; border: 0; border-radius: 0; background: url(../assets/ui/course_dot_done.png) center / contain no-repeat; }
+body.ui-course_dot_now .dot.now { width: 24px; height: 24px; border: 0; border-radius: 0; background: url(../assets/ui/course_dot_now.png) center / contain no-repeat; }
+
+/* notes and guide switch: tabs.png is the track (192 x 96, slice 32),
+   tab_active.png the highlight under the selected tab (128 x 96, slice 32) */
+body.ui-tabs .tabs {
+  border: 16px solid transparent; border-radius: 0; padding: 0;
+  border-image: url(../assets/ui/tabs.png) 32 fill / 16px stretch;
+  background: none;
+}
+body.ui-tab_active .tab[aria-selected="true"] {
+  border: 16px solid transparent; border-radius: 0; padding: 0 8px;
+  border-image: url(../assets/ui/tab_active.png) 32 fill / 16px stretch;
+  background: none;
+}
+body.ui-tab_active .tab { border: 16px solid transparent; padding: 0 8px; }   /* same size when not selected */
+
+/* profile card: profile_card.png (192 x 192, slice 48) */
+body.ui-profile_card .card {
+  border: 24px solid transparent; border-radius: 0; padding: 0;
+  border-image: url(../assets/ui/profile_card.png) 48 fill / 24px stretch;
+  background: none;
+}
+
+/* interest bubbles: chip.png (96 x 48, slice 20) */
+body.ui-chip .chip {
+  border: 10px solid transparent; border-radius: 0; padding: 0 2px;
+  border-image: url(../assets/ui/chip.png) 20 fill / 10px stretch;
+  background: none;
+}
+
+/* back and next buttons on the app: app_prev.png and app_next.png (104 x 104, the whole button) */
+body.ui-app_prev #prev,
+body.ui-app_next #next { border: 0; border-image: none; border-radius: 0; background: center / contain no-repeat; font-size: 0; }
+body.ui-app_prev #prev { background-image: url(../assets/ui/app_prev.png); }
+body.ui-app_next #next { background-image: url(../assets/ui/app_next.png); }
+body.ui-app_prev #prev:hover:not(:disabled), body.ui-app_next #next:hover:not(:disabled) { background-color: transparent; filter: brightness(1.15); }
+
+/* sticky note: sticky_note.png (512 x 512, the whole sheet). it covers the note without stretching.
+   to tilt it more or less, change rotate(-2deg) in .sticky */
+body.ui-sticky_note .sticky { background: url(../assets/ui/sticky_note.png) center / cover; }
+
+/* my bedroom behind the app: app_background.png (1600 x 800 or bigger). the title keeps page_background.png */
+body.ui-app_background #app { background: #161414 url(../assets/ui/app_background.png) center / cover no-repeat fixed; }   /* fixed so the room spots line up */
+/* on the app i move the sound button down so the scribble on the wall shows */
+body.ui-app_background:has(#app:not([hidden])) #mute { top: 12vh; }
+/* tape on the sticky note: tape.png (240 x 80, the whole piece), shown at half size */
+body.ui-tape .sticky::after {
+  top: -20px; width: 120px; height: 40px; transform: translateX(-50%);
+  background: url(../assets/ui/tape.png) center / contain no-repeat;
+}
+
+/* mouse cursor: cursor.png (32 x 32, real size, clicking tip in the top left).
+   cursor_pointer.png (32 x 32, optional) shows over anything clickable */
+body.ui-cursor, body.ui-cursor * { cursor: url(../assets/ui/cursor.png) 2 2, auto; }
+body.ui-cursor_pointer :is(button, [role="button"], .dialogue, .thought, .spot, .match),
+body.ui-cursor_pointer :is(button, [role="button"], .dialogue, .thought, .spot, .match) * {
+  cursor: url(../assets/ui/cursor_pointer.png) 2 2, pointer;
+}
+body.ui-cursor_pointer button:disabled, body.ui-cursor_pointer button:disabled * { cursor: url(../assets/ui/cursor.png) 2 2, default; }
+
+/* room spots: room_spot.png (92 x 92, shown at 46 x 46) */
+body.ui-room_spot .spot {
+  border: 0; border-radius: 0; box-shadow: none;
+  background: url(../assets/ui/room_spot.png) center / contain no-repeat;
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px var(--rose));   /* a glow so it shows on light and dark spots */
+  animation-name: spot-pulse-art;
+}
+body.ui-room_spot .spot:hover, body.ui-room_spot .spot:focus-visible {
+  background-color: transparent; filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px var(--rose)) brightness(1.2);
+}
+@keyframes spot-pulse-art { 50% { transform: scale(1.15); } }
+
+/* app tab icons: icon_discover.png and icon_matches.png (52 x 52, shown at 26 x 26).
+   the selected one is full strength, the other faded. _on versions swap in for the selected tab */
+body.ui-icon_discover #tab-discover .icon,
+body.ui-icon_matches #tab-matches .icon {
+  width: 26px; height: 26px; font-size: 0; filter: none; opacity: .45;
+  background: center / contain no-repeat;
+}
+body.ui-icon_discover #tab-discover.on .icon,
+body.ui-icon_matches #tab-matches.on .icon { opacity: 1; }
+body.ui-icon_discover #tab-discover .icon { background-image: url(../assets/ui/icon_discover.png); }
+body.ui-icon_discover_on #tab-discover.on .icon { background-image: url(../assets/ui/icon_discover_on.png); }
+body.ui-icon_matches #tab-matches .icon { background-image: url(../assets/ui/icon_matches.png); }
+body.ui-icon_matches_on #tab-matches.on .icon { background-image: url(../assets/ui/icon_matches_on.png); }
+
+/* matches page */
+/* heading: matches_title.png (400 x 100, shown at 200 x 50). it replaces the word "Matches" */
+body.ui-matches_title .matches-title {
+  height: 50px; font-size: 0;
+  background: url(../assets/ui/matches_title.png) left center / contain no-repeat;
+}
+/* each row: match_row.png (192 x 96, slice 32) */
+body.ui-match_row .match {
+  border: 16px solid transparent; border-radius: 0; padding: 0 4px;
+  border-image: url(../assets/ui/match_row.png) 32 fill / 16px stretch;
+}
+body.ui-match_row .match:hover { background: none; filter: brightness(1.15); }
+body.ui-match_row .match-list { gap: 6px; }
+/* "all cases closed" box: all_done.png (192 x 96, slice 32) */
+body.ui-all_done .all-done {
+  border: 16px solid transparent; border-radius: 0; padding: 0 4px;
+  border-image: url(../assets/ui/all_done.png) 32 fill / 16px stretch;
+  background: none;
+}
+/* ring around the photos: avatar_frame.png (128 x 128, shown at 64 x 64). the photo sits in the middle 108 x 108.
+   avatar_frame_hunted.png, avatar_frame_cleared.png and avatar_frame_failed.png swap in for each result (optional) */
+body.ui-avatar_frame .avatar { position: relative; border: 0; overflow: visible; background: none; padding: 5px; }
+body.ui-avatar_frame .avatar img { border-radius: 50%; }
+body.ui-avatar_frame .avatar::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: url(../assets/ui/avatar_frame.png) center / contain no-repeat;
+}
+body.ui-avatar_frame_hunted .match.hunted .avatar::after { background-image: url(../assets/ui/avatar_frame_hunted.png); }
+body.ui-avatar_frame_cleared .match.cleared .avatar::after { background-image: url(../assets/ui/avatar_frame_cleared.png); }
+body.ui-avatar_frame_failed .match.died .avatar::after { background-image: url(../assets/ui/avatar_frame_failed.png); }
+/* little marks before the result: mark_hunted.png, mark_cleared.png, mark_failed.png (36 x 36, shown at 18 x 18) */
+body.ui-mark_hunted .hunted .mark,
+body.ui-mark_cleared .cleared .mark,
+body.ui-mark_failed .died .mark { display: block; width: 18px; height: 18px; font-size: 0; background: center / contain no-repeat; }
+body.ui-mark_hunted .hunted .mark { background-image: url(../assets/ui/mark_hunted.png); }
+body.ui-mark_cleared .cleared .mark { background-image: url(../assets/ui/mark_cleared.png); }
+body.ui-mark_failed .died .mark { background-image: url(../assets/ui/mark_failed.png); }
+/* unread dot on new matches: new_dot.png (24 x 24, shown at 12 x 12) */
+body.ui-new_dot .match.new::after { width: 12px; height: 12px; border-radius: 0; background: url(../assets/ui/new_dot.png) center / contain no-repeat; }
+/* tab bar along the bottom of the phone: app_bar.png (192 x 96, slice 32) */
+body.ui-app_bar .app-bar {
+  border: 16px solid transparent; border-radius: 0; padding: 0;
+  border-image: url(../assets/ui/app_bar.png) 32 fill / 16px stretch;
+}
+
+/* background behind everything: page_background.png (1920 x 1080) */
+body.ui-page_background {
+  background: #1d0f22 url(../assets/ui/page_background.png) center / cover no-repeat fixed;
+}

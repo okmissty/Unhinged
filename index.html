@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unhinged</title>
+<link rel="icon" type="image/png" href="assets/ui/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="loading">
+<button class="btn" id="mute" type="button" aria-pressed="false">Sound: on</button>
+<div id="flash" aria-hidden="true"></div>
+
+<!-- title screen -->
+<section class="view" id="title">
+  <div class="title-wrap">
+    <h1 class="logo">Unhinged</h1>
+    <p class="tagline">Swipe right. Stay alive.</p>
+    <div class="title-btns">
+      <button class="btn primary" id="start" type="button">Start hunting</button>
+      <button class="btn" id="howto-open" type="button">How to play</button>
+    </div>
+  </div>
+</section>
+
+<!-- dating app -->
+<section class="view" id="app" hidden>
+  <div class="app-grid">
+    <div class="phone">
+      <div class="phone-head"><span class="app-logo">unhinged</span><span class="nearby">Designed to be deleted. Permanently.</span></div>
+      <!-- discover: one profile at a time -->
+      <div class="app-page" id="page-discover">
+        <div class="card" id="card">
+          <div class="pic">
+            <canvas id="card-canvas" width="600" height="680" aria-label="Profile photo"></canvas>
+            <div class="photo-bars" id="photo-bars"></div>
+            <div class="stamp" id="stamp" hidden></div>
+            <h2 class="pname" id="pname"></h2>
+          </div>
+          <p class="bio" id="bio"></p>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="nav">
+          <button class="btn round" id="prev" type="button" aria-label="Previous match">&lsaquo;</button>
+          <button class="btn primary" id="go-date" type="button">Go on a date</button>
+          <button class="btn round" id="next" type="button" aria-label="Next match">&rsaquo;</button>
+        </div>
+      </div>
+      <!-- matches: my case file as a chat list -->
+      <div class="app-page" id="page-matches" hidden>
+        <h3 class="matches-title">Matches</h3>
+        <div class="all-done" id="all-done" hidden><p id="all-done-text"></p></div>
+        <div class="match-list" id="match-list"></div>
+      </div>
+      <nav class="app-bar">
+        <button class="app-tab on" id="tab-discover" type="button"><span class="icon">&hearts;</span>Discover</button>
+        <button class="app-tab" id="tab-matches" type="button"><span class="icon">&#128172;</span>Matches<em class="badge" id="match-badge"></em></button>
+      </nav>
+    </div>
+    <aside class="sticky">
+      <p class="eyebrow">Field notes</p>
+      <ul class="field-notes" id="field-notes"></ul>
+    </aside>
+  </div>
+  <!-- my room: things i can click once the phone is down -->
+  <div class="room" id="room"></div>
+  <div class="thought" id="thought" role="button" tabindex="0" hidden>
+    <p id="thought-text"></p>
+    <span class="hint">click to close</span>
+  </div>
+  <button class="btn" id="to-title" type="button">Back to title</button>
+  <button class="btn" id="look" type="button" aria-pressed="false">Put phone down</button>
+</section>
+
+<!-- the date -->
+<section class="view" id="date" hidden>
+  <!-- the scene fills the screen behind everything -->
+  <div class="scene" id="scene"><canvas id="scene-canvas" width="1600" height="800" aria-label="Your date, across the table"></canvas></div>
+  <div class="date-wrap">
+    <header class="date-top">
+      <h2 class="date-title">Date with <span id="date-name"></span></h2>
+      <div class="course"><span id="course-label"></span><div class="dots" id="dots"></div></div>
+      <div class="sus" aria-label="Suspicion">
+        <span class="sus-label">suspicion</span>
+        <div class="meter"><i id="sus-fill"></i></div>
+        <span class="sus-num" id="sus-num">10%</span>
+      </div>
+    </header>
+    <div class="date-grid">
+      <!-- bottom strip: dialogue on the left, my choices on the right -->
+      <div class="stage-col">
+        <div class="dialogue" id="dialogue" role="button" tabindex="0" aria-label="Dialogue. Click or press Space to continue.">
+          <span class="speaker" id="speaker"></span>
+          <p class="line" id="line"></p>
+          <span class="hint" id="hint">click or press Space &rsaquo;</span>
+        </div>
+        <div class="choices" id="choices"></div>
+      </div>
+      <aside class="hunter-phone">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tab-notes" aria-selected="true" type="button">Notes <span class="count" id="note-count"></span></button>
+          <button class="tab" role="tab" id="tab-guide" aria-selected="false" type="button">Hunter's guide</button>
+        </div>
+        <div class="tab-body" id="body-notes"><ul class="notes" id="notes"></ul></div>
+        <div class="tab-body" id="body-guide" hidden><div class="guide" id="guide"></div></div>
+        <button class="btn danger" id="move" type="button" disabled>Make your move</button>      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- results -->
+<section class="view" id="result" hidden>
+  <div class="result-grid">
+    <div class="result-pic"><canvas id="result-canvas" width="760" height="880" aria-label="Their true form"></canvas></div>
+    <div class="result-text">
+      <h2 class="verdict" id="verdict"></h2>
+      <div class="stats">
+        <div class="stat"><span>Made it to</span><b id="st-course"></b></div>
+        <div class="stat"><span>Clues found</span><b id="st-clues"></b></div>
+        <div class="stat"><span>Suspicion</span><b id="st-sus"></b></div>
+      </div>
+      <div class="result-btns" id="result-btns"></div>
+    </div>
+  </div>
+</section>
+
+<!-- menus -->
+<div class="modal" id="howto" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="howto-h">
+    <h2 id="howto-h">How to hunt</h2>
+    <ol class="howto">
+      <li>Pick a match on Unhinged and go on a date. Careful: not every match is a monster.</li>
+      <li>Each course, choose a move. <b>Tests</b> use old superstitions (garlic, salt, silver, mirrors) to reveal clues. <b>Charm</b> moves calm your date down.</li>
+      <li>Every test raises <b>Suspicion</b>. Hit 100% and your cover is blown.</li>
+      <li>Compare your Notes to the Hunter's Guide to narrow down what they are.</li>
+      <li>Press <b>Make your move</b> and name the monster before the check arrives, or clear them as a <b>human</b>.</li>
+      <li>Then <b>prove it</b>: pick 2 clues from your Notes that point to your answer (a tell from the Hunter's Guide, or clearly normal human behaviour). A wrong answer or weak evidence loses the date. Attack a civilian and you lose your license.</li>
+      <li>Most importantly ya'll go have fun!</li>
+    </ol>
+    <button class="btn primary" id="howto-close" type="button">Got it</button>
+  </div>
+</div>
+<div class="modal" id="accuse" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="accuse-h">
+    <h2 id="accuse-h"></h2>
+    <div class="accuse-step" id="accuse-step1">
+      <p>Pick a monster, or Human. Your counter goes with it. Next, you'll have to prove it.</p>
+      <div class="accuse-list" id="accuse-list"></div>
+      <button class="btn" id="accuse-cancel" type="button">Not yet, keep talking</button>
+    </div>
+    <div class="accuse-step" id="accuse-step2" hidden>
+      <p id="evidence-help"></p>
+      <div class="accuse-list evidence-list" id="evidence-list"></div>
+      <div class="evidence-btns">
+        <button class="btn" id="evidence-back" type="button">Back</button>
+        <button class="btn danger" id="evidence-confirm" type="button">Make your move</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/app.js"></script>
+<script src="js/date.js"></script>
+<script src="js/move.js"></script>
+<script src="js/result.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
